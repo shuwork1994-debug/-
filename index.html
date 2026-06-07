@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>115年救護車檢查及器材裝備統計系統</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body data-theme="dark">
+
+    <!-- 列印專用頁眉 -->
+    <div class="print-only-header">
+        <h1>115年救護車檢查及器材裝備統計表</h1>
+        <p>檢查時間：<span id="print-date"></span> &nbsp;&nbsp;&nbsp;&nbsp; 檢查分隊：<span id="print-squad"></span></p>
+        <p>車輛代號：<span id="print-code"></span> &nbsp;&nbsp;&nbsp;&nbsp; 車牌號碼：<span id="print-plate"></span></p>
+        <p>車長簽名：__________________ &nbsp;&nbsp;&nbsp;&nbsp; 評核人員簽名：__________________</p>
+    </div>
+
+    <div class="app-container">
+        <!-- 頂部導覽列 -->
+        <header>
+            <div class="brand-section">
+                <div class="logo-container">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M19 10.5h-5.5V5c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v5.5H5c-.83 0-1.5.67-1.5 1.5s.67 1.5 1.5 1.5h5.5V19c0 .83.67 1.5 1.5 1.5s1.5-.67 1.5-1.5v-5.5H19c.83 0 1.5-.67 1.5-1.5s-.67-1.5-1.5-1.5z"/>
+                    </svg>
+                </div>
+                <div class="title-text">
+                    <h1>115年救護車檢查及器材裝備統計系統</h1>
+                    <p>Ambulance Inspection & Equipment Evaluation System</p>
+                </div>
+            </div>
+            <div class="controls-section">
+                <button id="theme-toggle-btn" class="btn btn-icon-only" title="切換深淺色主題">
+                    <!-- 太陽/月亮圖示由 JS 動態切換，預設月亮 -->
+                    <svg id="theme-icon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+                        <path d="M12 3c.132 0 .263 0 .393.007a7.5 7.5 0 0 0 7.92 12.446A9 9 0 1 1 12 3z"/>
+                    </svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- 頁籤導覽 (Tabs) -->
+        <nav class="tabs-navigation">
+            <button class="tab-btn active" data-tab="home-portal">
+                <span>🏠 系統首頁</span>
+            </button>
+            <button class="tab-btn" data-tab="basic-info">
+                <span>📋 基本資料</span>
+            </button>
+            <button class="tab-btn" data-tab="equipment">
+                <span>🚒 裝備器材</span>
+                <span class="badge" id="badge-eq">0</span>
+            </button>
+            <button class="tab-btn" data-tab="power">
+                <span>⚡ 電力功能</span>
+                <span class="badge" id="badge-power">0</span>
+            </button>
+            <button class="tab-btn" data-tab="expiry">
+                <span>📅 耗材效期</span>
+                <span class="badge" id="badge-expiry">0</span>
+            </button>
+            <button class="tab-btn" data-tab="appearance">
+                <span>✨ 車觀整潔</span>
+                <span class="badge" id="badge-appearance">0</span>
+            </button>
+            <button class="tab-btn" data-tab="dashboard">
+                <span>📊 評分儀表板</span>
+            </button>
+        </nav>
+
+        <!-- ==================== TAB: 系統首頁 (Portal) ==================== -->
+        <div id="home-portal-tab" class="tab-content active">
+            <!-- 歡迎與整體統計橫幅 -->
+            <div class="portal-banner">
+                <div class="portal-banner-text">
+                    <h2>您好！歡迎使用救護車裝備檢查及評估系統</h2>
+                    <p>請點選下方的主題方塊進入各項目填寫，填寫完後可在「評分儀表板」中檢視總分、儲存紀錄及匯出 PDF 報表。</p>
+                </div>
+                <div class="portal-banner-stats">
+                    <div class="portal-stat-item">
+                        <span class="stat-label">目前評估總成績</span>
+                        <span class="stat-value" id="portal-score">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 主題選單格狀佈局 -->
+            <div class="portal-grid">
+                <!-- 卡片 1: 基本資料 -->
+                <div class="portal-card" data-target="basic-info">
+                    <div class="portal-card-icon">📋</div>
+                    <div class="portal-card-content">
+                        <h3>📋 基本資料</h3>
+                        <p>填寫受檢車輛之分隊、車牌號碼、代號、車長、評核人員等基本資料。</p>
+                        <div class="portal-card-status" id="status-basic-info">
+                            <span class="status-badge status-danger">未填寫</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 卡片 2: 裝備器材 -->
+                <div class="portal-card" data-target="equipment">
+                    <div class="portal-card-icon">🚒</div>
+                    <div class="portal-card-content">
+                        <h3>🚒 裝備器材調查</h3>
+                        <p>核對電動擔架床、自動給氧器、AED、EKG 等裝備配置，支援自訂新增品項。</p>
+                        <div class="portal-card-status" id="status-equipment">
+                            <span class="status-badge status-danger">未填寫</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 卡片 3: 電力功能 -->
+                <div class="portal-card" data-target="power">
+                    <div class="portal-card-icon">⚡</div>
+                    <div class="portal-card-content">
+                        <h3>⚡ 裝備電力檢查</h3>
+                        <p>檢查心電圖機、AED、MCPR 等各重要醫療儀器電力與功能評分 (1-5 星)。</p>
+                        <div class="portal-card-status" id="status-power">
+                            <span class="status-badge status-danger">未填寫</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 卡片 4: 耗材效期 -->
+                <div class="portal-card" data-target="expiry">
+                    <div class="portal-card-icon">📅</div>
+                    <div class="portal-card-content">
+                        <h3>📅 耗材效期檢查</h3>
+                        <p>登記 LMA、靜脈針等急救耗材之有效日期，系統自動亮燈預警效期狀態。</p>
+                        <div class="portal-card-status" id="status-expiry">
+                            <span class="status-badge status-danger">未填寫</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 卡片 5: 車觀整潔 -->
+                <div class="portal-card" data-target="appearance">
+                    <div class="portal-card-icon">✨</div>
+                    <div class="portal-card-content">
+                        <h3>✨ 車觀整潔檢查</h3>
+                        <p>評量救護車外觀烤漆、車艙整潔、器材固定收納與同仁裝備熟悉度 (1-5 星)。</p>
+                        <div class="portal-card-status" id="status-appearance">
+                            <span class="status-badge status-danger">未填寫</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 卡片 6: 評分儀表板 -->
+                <div class="portal-card" data-target="dashboard">
+                    <div class="portal-card-icon">📊</div>
+                    <div class="portal-card-content">
+                        <h3>📊 評分儀表板</h3>
+                        <p>檢視綜合總成績、細部符合率雷達、警告警示清單、儲存歷史與匯出列印。</p>
+                        <div class="portal-card-status">
+                            <span class="status-badge status-safe">檢視結果</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== TAB: 基本資料 ==================== -->
+        <div id="basic-info-tab" class="tab-content">
+            <div class="section-panel">
+                <div class="panel-header">
+                    <div>
+                        <h2>車輛與檢查人員基本資料</h2>
+                        <p>請確實填寫受檢車輛與相關簽核人員資訊</p>
+                    </div>
+                    <button class="btn btn-secondary btn-back-home">🏠 返回首頁</button>
+                </div>
+                <div class="grid-2col">
+                    <div class="form-group">
+                        <label for="input-squad">單位/分隊</label>
+                        <select id="input-squad" class="form-control">
+                            <option value="">-- 請選擇分隊 --</option>
+                            <option value="第一分隊">第一分隊</option>
+                            <option value="第二分隊">第二分隊</option>
+                            <option value="特搜分隊">特搜分隊</option>
+                            <option value="專責救護隊">專責救護隊</option>
+                            <option value="第三分隊">第三分隊</option>
+                            <option value="第四分隊">第四分隊</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="input-code">車輛代號</label>
+                        <select id="input-code" class="form-control">
+                            <option value="">-- 請選擇代號 --</option>
+                            <option value="91">91 (主要出勤車)</option>
+                            <option value="92">92 (次要出勤車)</option>
+                            <option value="93">93 (備用車)</option>
+                            <option value="94">94 (後勤支援車)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="input-plate">車牌號碼 (車號)</label>
+                        <input type="text" id="input-plate" class="form-control" placeholder="例: EAL-1234">
+                    </div>
+                    <div class="form-group">
+                        <label for="input-commander">車長</label>
+                        <input type="text" id="input-commander" class="form-control" placeholder="請輸入車長姓名">
+                    </div>
+                    <div class="form-group">
+                        <label for="input-inspector">評核人員</label>
+                        <input type="text" id="input-inspector" class="form-control" placeholder="請輸入評核人員姓名">
+                    </div>
+                    <div class="form-group">
+                        <label for="input-time">檢查時間</label>
+                        <input type="datetime-local" id="input-time" class="form-control">
+                    </div>
+                </div>
+
+                <div class="grid-2col" style="margin-top: 20px; border-top: 1px solid var(--border-color); padding-top: 20px;">
+                    <div class="form-group">
+                        <label for="input-code-correct">車代號是否正確 (91、92)</label>
+                        <select id="input-code-correct" class="form-control">
+                            <option value="是">是</option>
+                            <option value="否">否</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="input-runs-count">分隊救護出勤幾車</label>
+                        <select id="input-runs-count" class="form-control">
+                            <option value="1車">1車</option>
+                            <option value="2車">2車</option>
+                            <option value="3車">3車</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div style="display: flex; justify-content: space-between;">
+                <button class="btn btn-secondary btn-back-home">⬅ 回到主畫面</button>
+                <button class="btn btn-primary next-tab-btn" data-next="equipment">下一步：裝備器材 ➔</button>
+            </div>
+        </div>
+
+        <!-- ==================== TAB: 裝備器材 ==================== -->
+        <div id="equipment-tab" class="tab-content">
+            <div class="section-panel">
+                <div class="panel-header">
+                    <div>
+                        <h2>救護車裝備器材調查</h2>
+                        <p>核對車載救護器材配置是否齊全且符合標準</p>
+                    </div>
+                    <div style="display: flex; gap: 10px;">
+                        <button class="btn btn-secondary btn-back-home">🏠 返回首頁</button>
+                        <button class="btn btn-success add-item-btn" data-category="equipment">+ 新增檢查項目</button>
+                    </div>
+                </div>
+                <div class="item-check-list" id="equipment-list-container">
+                    <!-- 由 JS 動態渲染 -->
+                </div>
+            </div>
+            <div style="display: flex; justify-content: space-between; gap: 10px;">
+                <button class="btn btn-secondary prev-tab-btn" data-prev="basic-info">⌫ 上一步</button>
+                <button class="btn btn-secondary btn-back-home">⬅ 回到主畫面</button>
+                <button class="btn btn-primary next-tab-btn" data-next="power">下一步：電力功能 ➔</button>
+            </div>
+        </div>
+
+        <!-- ==================== TAB: 電力功能 ==================== -->
+        <div id="power-tab" class="tab-content">
+            <div class="section-panel">
+                <div class="panel-header">
+                    <div>
+                        <h2>醫療裝備電力及功能檢查</h2>
+                        <p>評分標準：5=滿電/完全正常、4=佳、3=尚可、2=需充電/有小異常、1=無電/故障</p>
+                    </div>
+                    <div style="display: flex; gap: 10px;">
+                        <button class="btn btn-secondary btn-back-home">🏠 返回首頁</button>
+                        <button class="btn btn-success add-item-btn" data-category="power">+ 新增檢查項目</button>
+                    </div>
+                </div>
+                <div class="grid-table" id="power-list-container">
+                    <!-- 由 JS 動態渲染 -->
+                </div>
+            </div>
+            <div style="display: flex; justify-content: space-between; gap: 10px;">
+                <button class="btn btn-secondary prev-tab-btn" data-prev="equipment">⌫ 上一步</button>
+                <button class="btn btn-secondary btn-back-home">⬅ 回到主畫面</button>
+                <button class="btn btn-primary next-tab-btn" data-next="expiry">下一步：耗材效期 ➔</button>
+            </div>
+        </div>
+
+        <!-- ==================== TAB: 耗材效期 ==================== -->
+        <div id="expiry-tab" class="tab-content">
+            <div class="section-panel">
+                <div class="panel-header">
+                    <div>
+                        <h2>救護器材及耗材期限檢查</h2>
+                        <p>請填寫耗材到期日，系統將自動計算有效狀態並預警 (黃色為3個月內到期，紅色為已過期)</p>
+                    </div>
+                    <div style="display: flex; gap: 10px;">
+                        <button class="btn btn-secondary btn-back-home">🏠 返回首頁</button>
+                        <button class="btn btn-success add-item-btn" data-category="expiry">+ 新增耗材項目</button>
+                    </div>
+                </div>
+                <div class="consumable-table-header">
+                    <div>耗材項目</div>
+                    <div>有效日期</div>
+                    <div style="text-align: center;">效期狀態</div>
+                    <div style="text-align: right;">操作</div>
+                </div>
+                <div id="expiry-list-container">
+                    <!-- 由 JS 動態渲染 -->
+                </div>
+            </div>
+            <div style="display: flex; justify-content: space-between; gap: 10px;">
+                <button class="btn btn-secondary prev-tab-btn" data-prev="power">⌫ 上一步</button>
+                <button class="btn btn-secondary btn-back-home">⬅ 回到主畫面</button>
+                <button class="btn btn-primary next-tab-btn" data-next="appearance">下一步：車觀整潔 ➔</button>
+            </div>
+        </div>
+
+        <!-- ==================== TAB: 車觀整潔 ==================== -->
+        <div id="appearance-tab" class="tab-content">
+            <div class="section-panel">
+                <div class="panel-header">
+                    <div>
+                        <h2>救護車外觀整潔與整理管理狀況</h2>
+                        <p>評分標準：5=極佳/無瑕疵、4=良好、3=普通、2=需改進、1=嚴重髒污/破損</p>
+                    </div>
+                    <div style="display: flex; gap: 10px;">
+                        <button class="btn btn-secondary btn-back-home">🏠 返回首頁</button>
+                        <button class="btn btn-success add-item-btn" data-category="appearance">+ 新增檢查項目</button>
+                    </div>
+                </div>
+                <div class="grid-table" id="appearance-list-container">
+                    <!-- 由 JS 動態渲染 -->
+                </div>
+            </div>
+            <div style="display: flex; justify-content: space-between; gap: 10px;">
+                <button class="btn btn-secondary prev-tab-btn" data-prev="expiry">⌫ 上一步</button>
+                <button class="btn btn-secondary btn-back-home">⬅ 回到主畫面</button>
+                <button class="btn btn-primary next-tab-btn" data-next="dashboard">下一步：評分儀表板 ➔</button>
+            </div>
+        </div>
+
+        <!-- ==================== TAB: 評分儀表板 ==================== -->
+        <div id="dashboard-tab" class="tab-content">
+            <div class="dashboard-grid">
+                <!-- 左側：環狀分數與評級 -->
+                <div class="score-summary-card">
+                    <h3>本次檢查總成績</h3>
+                    <div class="circular-progress-container">
+                        <svg class="circular-progress-svg">
+                            <circle class="circular-progress-bg" cx="90" cy="90" r="75"></circle>
+                            <circle class="circular-progress-bar" id="score-ring" cx="90" cy="90" r="75" stroke-dasharray="471.2" stroke-dashoffset="471.2"></circle>
+                        </svg>
+                        <div class="score-text-overlay">
+                            <div class="score-number" id="dashboard-total-score">0</div>
+                            <div class="score-unit">分 / 100分</div>
+                        </div>
+                    </div>
+                    <div class="grade-badge" id="dashboard-grade">計算中</div>
+                    
+                    <!-- 異常警示盒 -->
+                    <div class="alert-box" id="dashboard-alert-box" style="display: none;">
+                        <h4>⚠️ 異常項目警示</h4>
+                        <ul class="alert-items" id="dashboard-alert-items">
+                            <!-- JS 動態寫入 -->
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- 右側：細項分數與操作 -->
+                <div class="section-panel" style="margin-bottom: 0;">
+                    <div class="panel-header">
+                        <div>
+                            <h2>各項分評明細</h2>
+                            <p>滑動條顯示四大核心項目的單項得分百分比</p>
+                        </div>
+                    </div>
+                    
+                    <div class="score-details-list">
+                        <!-- 裝備檢查得分 -->
+                        <div class="detail-progress-item">
+                            <div class="detail-header">
+                                <span>🚒 裝備器材配置符合率</span>
+                                <span id="score-val-eq">0分 / 25分 (0%)</span>
+                            </div>
+                            <div class="progress-bar-bg">
+                                <div class="progress-bar-fill" id="bar-eq"></div>
+                            </div>
+                        </div>
+                        <!-- 電力檢查得分 -->
+                        <div class="detail-progress-item">
+                            <div class="detail-header">
+                                <span>⚡ 醫療裝備電力充足率</span>
+                                <span id="score-val-power">0分 / 25分 (0%)</span>
+                            </div>
+                            <div class="progress-bar-bg">
+                                <div class="progress-bar-fill" id="bar-power"></div>
+                            </div>
+                        </div>
+                        <!-- 耗材期限得分 -->
+                        <div class="detail-progress-item">
+                            <div class="detail-header">
+                                <span>📅 耗材效期合格率</span>
+                                <span id="score-val-expiry">0分 / 25分 (0%)</span>
+                            </div>
+                            <div class="progress-bar-bg">
+                                <div class="progress-bar-fill" id="bar-expiry"></div>
+                            </div>
+                        </div>
+                        <!-- 車觀管理得分 -->
+                        <div class="detail-progress-item">
+                            <div class="detail-header">
+                                <span>✨ 車身外觀與整理管理</span>
+                                <span id="score-val-appearance">0分 / 25分 (0%)</span>
+                            </div>
+                            <div class="progress-bar-bg">
+                                <div class="progress-bar-fill" id="bar-appearance"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 補充備註 -->
+                    <div class="form-group" style="margin-top: 24px;">
+                        <label for="input-notes">其他補充備註</label>
+                        <textarea id="input-notes" class="form-control" rows="3" placeholder="填寫其他設備異常描述、待料狀況或特殊備註..."></textarea>
+                    </div>
+
+                    <!-- 動作按鈕 -->
+                    <div class="modal-actions" style="margin-top: 24px;">
+                        <button class="btn btn-secondary btn-back-home" style="margin-right: auto;">⬅ 回到主畫面</button>
+                        <button class="btn btn-secondary" id="btn-reset-form">⚠️ 重設表單</button>
+                        <button class="btn btn-primary" id="btn-save-record">💾 儲存本機紀錄</button>
+                        <button class="btn btn-success" id="btn-export-pdf">🖨️ 匯出 PDF/列印報表</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 歷史檢查紀錄 -->
+            <div class="history-section">
+                <h2>📋 歷史檢查紀錄 (儲存於本機)</h2>
+                <div class="history-list" id="history-list-container">
+                    <!-- 由 JS 動態渲染 -->
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>© 2026 救護車裝備檢查及評估系統. 本系統專為靜態網頁設計，可上傳至 GitHub 託管.</p>
+        </footer>
+    </div>
+
+    <!-- Dynamic Modal: 新增項目對話框 -->
+    <div class="modal-overlay" id="add-item-modal">
+        <div class="modal-box">
+            <div class="modal-header" id="modal-title-text">新增自訂檢查項目</div>
+            <div class="modal-body">
+                <input type="hidden" id="modal-category">
+                <div class="form-group">
+                    <label for="modal-item-name" id="modal-label-name">項目名稱</label>
+                    <input type="text" id="modal-item-name" class="form-control" placeholder="請輸入項目名稱，例如：甦醒球">
+                </div>
+                <!-- 裝備分頁專用的輸入型態選擇 -->
+                <div class="form-group" id="modal-eq-type-group" style="display: none;">
+                    <label for="modal-eq-type">回覆類型</label>
+                    <select id="modal-eq-type" class="form-control">
+                        <option value="boolean">是 / 否 (符合性勾選)</option>
+                        <option value="options">單選多個選項 (自訂答案)</option>
+                    </select>
+                </div>
+                <div class="form-group" id="modal-eq-options-group" style="display: none;">
+                    <label for="modal-eq-options">單選選項清單 (以逗號分隔)</label>
+                    <input type="text" id="modal-eq-options" class="form-control" placeholder="例如: 1組, 2組, 無">
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" id="btn-modal-cancel">取消</button>
+                <button class="btn btn-primary" id="btn-modal-submit">確認新增</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast 容器 -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
